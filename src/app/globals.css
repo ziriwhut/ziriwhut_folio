@@ -1,0 +1,140 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-line: var(--border);
+  --radius-theme: var(--radius);
+  --font-sans: var(--font-inter), var(--font-plex-thai), ui-sans-serif,
+    system-ui, sans-serif;
+  --font-thai: var(--font-plex-thai), var(--font-inter), ui-sans-serif,
+    system-ui, sans-serif;
+}
+
+:root {
+  --bg: #ffffff;
+  --surface: #f6f6f4;
+  --text: #1a1a1a;
+  --muted: #6f6f6f;
+  --accent: #1f1f1f;
+  --border: #e4e4e1;
+  --radius: 4px;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+}
+
+/* Comp Card — printable A4 one-pager (Upgrade Phase 4A). Sized in mm so the
+   layout holds regardless of viewport, on screen (live preview) and print. */
+.comp-card {
+  width: 210mm;
+  min-height: 297mm;
+  box-sizing: border-box;
+  padding: 12mm;
+}
+
+.comp-card-photo {
+  position: relative;
+  width: 55mm;
+  height: 70mm;
+}
+
+.comp-card-photo-tile {
+  position: relative;
+  height: 50mm;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  /* Utility for anything that must never appear in printed output —
+     toolbars, the dev-only ThemeStudio panel, etc. */
+  .no-print {
+    display: none !important;
+  }
+
+  /* Counterpart for /comp-card/create: the live-preview panel carries a
+     mobile "hidden" utility class (swapped with the edit-form tab), which
+     would otherwise also hide it from print on a narrow viewport. Forces it
+     visible regardless of which tab is active when the user prints. */
+  .print-force-visible {
+    display: block !important;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  .comp-card {
+    border: none !important;
+    background: #fff !important;
+  }
+
+  /* High-contrast, ink-friendly output: resolve every themeable color to
+     black-on-white regardless of the active theme preset (e.g. pure-dark
+     would otherwise print white text on a dark fill). */
+  .comp-card,
+  .comp-card * {
+    color: #000 !important;
+    border-color: #000 !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .comp-card .text-muted {
+    color: #404040 !important;
+  }
+}
+
+/* Comp Card v2 — reusable CompCardSheet (src/components/comp-card/CompCardSheet.tsx).
+   Children are positioned as CSS percentages against a 2480x3508 (A4 @ 300dpi)
+   virtual grid via src/lib/comp-card/layouts.ts, so the same markup scales for
+   on-screen preview and maps 1:1 to physical mm when printed. Colors come from
+   the --cc-* custom properties set by palettes.ts (Studio White / Studio
+   Black), not the site's six theme tokens — same precedent as the legacy
+   .comp-card ink-safe override above. */
+.comp-card-sheet {
+  position: relative;
+  width: 210mm;
+  aspect-ratio: 2480 / 3508;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+@media print {
+  .comp-card-sheet {
+    width: 210mm !important;
+    height: 297mm !important;
+    aspect-ratio: auto !important;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .comp-card-sheet,
+  .comp-card-sheet * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
+
